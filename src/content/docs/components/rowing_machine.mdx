@@ -24,7 +24,8 @@ off once it has stopped. The other readings are platforms of it:
 
 > [!NOTE]
 > This component works on ESP32 and ESP8266 boards. On ESP8266, `GPIO16` and `GPIO17` cannot be used as the sensor
-> pin, because they have no interrupt capability.
+> pin, because they have no interrupt capability. On ESP32, `GPIO34` to `GPIO39` are input-only pins with no built-in
+> pull-up, so those need the external resistor.
 
 ```yaml
 # Example configuration entry
@@ -38,7 +39,10 @@ rowing_machine:
 
 - **pin** (**Required**, [Pin](/guides/configuration-types#pin)): The input pin the flywheel pulse sensor is wired
   to. Each magnet is counted at the falling edge of its pulse, so a sensor that idles high and pulls the pin low as
-  a magnet passes is the natural fit.
+  a magnet passes is the natural fit. That kind of sensor leaves the pin unconnected between pulses, so the pin needs
+  a pull-up to hold it high: ask for the chip's built-in one with `pin: {number: D2, mode: INPUT_PULLUP}`, or wire a
+  10 kΩ resistor between the pin and 3.3 V. A floating pin wanders, and the component then counts pulses that were
+  never there.
 
 - **magnets** (**Required**, int): The number of magnets on the flywheel, which is also the number of pulses per
   revolution. Between 1 and 64. Count them, or use the pulses per revolution given in the service notes for the

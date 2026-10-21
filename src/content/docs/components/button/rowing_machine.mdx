@@ -21,9 +21,11 @@ button:
 - **rowing_machine_id** (*Optional*, [ID](/guides/configuration-types#id)): The ID of the Rowing Machine component.
   There is only one, so it is found by type and this can be left out.
 
-- **reset** (*Optional*): Starts a new session. The totals and the smoothed readings go back to zero, the distance
-  and work counters start again, the split target returns to 500 m and the drag estimate returns to its starting
-  value. All options from [Button](/components/button/).
+- **reset** (*Optional*): Starts a new session. The distance, work, strokes and total time counters start again, the
+  split target returns to 500 m, and the drag estimate returns to the value it starts from. While the flywheel is
+  stopped, speed, split and power also report zero. The stroke readings - stroke rate, drive and release duration,
+  drive length and the drive/release ratio - keep their last figures until the next stroke has been measured. All
+  options from [Button](/components/button/).
 
 > [!NOTE]
 > Pressing the button while you are still rowing does not interrupt the stroke in progress: it is measured from the
