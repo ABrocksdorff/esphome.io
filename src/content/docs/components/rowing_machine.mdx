@@ -54,8 +54,8 @@ rowing_machine:
   pulses: a filter longer than that interval throws pulses away, and the flywheel then looks slower than it is.
 
 - **timeout** (*Optional*, [Time](/guides/configuration-types#time)): A quiet stretch this long means the flywheel
-  has stopped: speed and power go to zero and the session is over. Defaults to `5s`, between `1ms` and 15 minutes.
-  A real ergometer coasts down in a few seconds, so only raise it if the wheel is very free running.
+  has come to rest: speed, split and power go to zero and the session is over. Defaults to `5s`, between `1ms` and
+  15 minutes. A real ergometer coasts down in a few seconds, so only raise it if the wheel is very free running.
 
 - **speed_magic** (*Optional*, float): The distance covered per flywheel revolution, in metres. It scales the
   flywheel rpm into boat speed. Defaults to `1.727876`, the circumference of a 0.55 m paddle wheel. Between 1.0 and
