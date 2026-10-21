@@ -1,0 +1,64 @@
+---
+description: "Instructions for setting up the force curve and split target text sensors of a rowing ergometer."
+title: "Rowing Machine Text Sensor"
+---
+
+import APIRef from '@components/APIRef.astro';
+
+The two text readings of the [Rowing Machine](/components/rowing_machine/) component. Both are optional, and both
+report a short JSON document so that an automation or a dashboard can pick the values out.
+
+```yaml
+# Example configuration entry
+text_sensor:
+  - platform: rowing_machine
+    force_curve:
+      name: "Force Curve"
+    target:
+      name: "Split Target"
+```
+
+## Configuration Variables
+
+- **rowing_machine_id** (*Optional*, [ID](/guides/configuration-types#id)): The ID of the Rowing Machine component.
+  There is only one, so it is found by type and this can be left out.
+
+- **force_curve** (*Optional*): One sample of the drive force curve for every pulse while you are pulling, as
+  `{"p":pulses,"ms":milliseconds,"N":newtons}`. `p` and `ms` are counted from the start of the drive, and `N` is a
+  force figure taken from the change in power since the previous pulse. The drive opens with
+  `{"p":0,"ms":0,"N":0}` and closes with the totals of the drive and `N` back to `0`. All options from
+  [Text Sensor](/components/text_sensor/).
+
+- **target** (*Optional*): Published each time the distance covered passes the next 500 m step, as
+  `{"m":metres,"ms":milliseconds}`, where `ms` is how long the flywheel has been turning since the counters were
+  last reset. The first step is 500 m, the next 1000 m, and so on. All options from
+  [Text Sensor](/components/text_sensor/).
+
+> [!WARNING]
+> The force curve produces one state per pulse while you are pulling, which is a lot of states: an hour of rowing
+> adds tens of thousands of them to the Home Assistant recorder. Add the entity only while you are studying your
+> stroke, and exclude it from recording if you keep it.
+
+## Examples
+
+```yaml
+# Example configuration entry: log every passed split
+text_sensor:
+  - platform: rowing_machine
+    target:
+      name: "Split Target"
+      on_value:
+        then:
+          - lambda: |-
+              ESP_LOGD("main", "Passed a split: %s", x.c_str());
+```
+
+The `target` entity is also a convenient way to hear about every 500 m of a piece: trigger on `on_value` and send
+the state to Home Assistant as a notification.
+
+## See Also
+
+- [Rowing Machine](/components/rowing_machine/)
+- [Rowing Machine Sensors](/components/sensor/rowing_machine/) - the speed, split and power readings behind the
+  curve
+- <APIRef text="rowing_machine.h" path="rowing_machine/rowing_machine.h" />

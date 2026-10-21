@@ -1,0 +1,153 @@
+---
+description: "Instructions for setting up an indoor rowing ergometer flywheel sensor."
+title: "Rowing Machine"
+---
+
+import APIRef from '@components/APIRef.astro';
+
+The `rowing_machine` component reads the pulse sensor an indoor rowing ergometer uses to follow its flywheel, and
+turns the pulses into the readings an ergometer monitor shows: boat speed, 500 m split, power, stroke rate, drive
+and release times, distance and work.
+
+The flywheel carries a number of magnets, and each one that passes the sensor gives a pulse. A shorter interval
+between pulses means a faster flywheel, so the readings follow how hard you pull. From the shape of the rpm curve
+the component tells a drive phase (the flywheel is accelerating while you pull) from a release phase (it is slowing
+down afterwards), and takes the stroke rate, the drive length and the drag factor from those phases.
+
+The component is itself a [binary sensor](/components/binary_sensor/) that is on while the flywheel is turning and
+off once it has stopped. The other readings are platforms of it:
+
+- [Sensors](/components/sensor/rowing_machine/) - speed, split, power, stroke rate, totals
+- [Binary sensors](/components/binary_sensor/rowing_machine/) - drive and release phases
+- [Text sensors](/components/text_sensor/rowing_machine/) - drive force curve, passed splits
+- [Buttons](/components/button/rowing_machine/) - start a new session
+
+> [!NOTE]
+> This component is only available on ESP8266 boards. `GPIO16` and `GPIO17` cannot be used as the sensor pin,
+> because they have no interrupt capability.
+
+```yaml
+# Example configuration entry
+rowing_machine:
+  name: "Rower"
+  pin: GPIOXX
+  magnets: 8
+```
+
+## Configuration Variables
+
+- **pin** (**Required**, [Pin](/guides/configuration-types#pin)): The input pin the flywheel pulse sensor is wired
+  to. Each magnet is counted at the falling edge of its pulse, so a sensor that idles high and pulls the pin low as
+  a magnet passes is the natural fit.
+
+- **magnets** (**Required**, int): The number of magnets on the flywheel, which is also the number of pulses per
+  revolution. Between 1 and 64. Count them, or use the pulses per revolution given in the service notes for the
+  machine.
+
+- **internal_filter** (*Optional*, [Time](/guides/configuration-types#time)): The interval two edges have to be
+  apart to be counted; an edge that follows another one more quickly than this is discarded as contact bounce.
+  Defaults to `2ms`, and at least `1ms`. Pick a value a little below the shortest interval you expect between
+  pulses: a filter longer than that interval throws pulses away, and the flywheel then looks slower than it is.
+
+- **timeout** (*Optional*, [Time](/guides/configuration-types#time)): A quiet stretch this long means the flywheel
+  has stopped: speed and power go to zero and the session is over. Defaults to `5s`, between `1ms` and 15 minutes.
+  A real ergometer coasts down in a few seconds, so only raise it if the wheel is very free running.
+
+- **speed_magic** (*Optional*, float): The distance covered per flywheel revolution, in metres. It scales the
+  flywheel rpm into boat speed. Defaults to `1.727876`, the circumference of a 0.55 m paddle wheel. Between 1.0 and
+  3.0.
+
+- **power_magic** (*Optional*, float): The constant in the power law `power = power_magic × speed³`. Defaults to
+  `2.8`. Between 1.0 and 5.0.
+
+- **max_deceleration** (*Optional*, float): How far a measured rpm may fall below the value the drag model expects
+  before it is pulled back to it. This keeps a single missed pulse from looking like a hard brake. Defaults to
+  `0.995`, between 0.0 and 1.0; `0` turns the clamp off.
+
+- **high_freq_loop** (*Optional*, boolean): The main loop normally runs about 60 times a second and sleeps between
+  passes. While you are rowing, this makes it run continuously instead, so a fast flywheel is measured more finely.
+  Defaults to `false`. It keeps the processor busy while you row, which leaves less time for other components.
+
+- **debug** (*Optional*, boolean): Extra logging: a line for every pulse, and a note whenever a reading is clamped
+  or a drag value is thrown out. Defaults to `false`.
+
+- **id** (*Optional*, [ID](/guides/configuration-types#id)): The ID of this component. The platform entries find
+  the only instance by type, so you only need it to refer to the component in lambdas.
+
+- All other options from [Binary Sensor](/components/binary_sensor/).
+
+## Sessions
+
+A session starts with the first pulse after the flywheel has been quiet for `timeout`, and ends when it goes quiet
+again. The component's own binary sensor reports that state.
+
+Distance, work, strokes and total time keep their values while the flywheel is stopped, and keep adding up the next
+time you row. They only return to zero when you press the
+[reset button](/components/button/rowing_machine/) or restart the device. Pressing it while you are still rowing
+keeps the stroke in progress going: that stroke is measured from the last pulse, so the new session does not inherit
+the readings of the old one.
+
+## Calibration
+
+The three numbers that decide whether the readings match your machine are `magnets`, `speed_magic` and
+`power_magic`. The others only affect how the signal is cleaned up.
+
+> [!TIP]
+> Calibrate against the monitor of the ergometer, which is the reference you will compare the readings with.
+>
+> - Row a known distance, for example 500 m, and compare it with the `distance` sensor. Scale `speed_magic` by the
+>   ratio of the two distances, then row the distance again.
+> - Compare the `power` sensor with the monitor's watts at a steady pace and scale `power_magic` by that ratio.
+> - If the `speed` sensor jumps or reads zero while the flywheel is clearly turning, lengthen `internal_filter`
+>   until the drop-outs go away, or set `debug: true` and look for the clamping messages.
+
+The `drag` sensor reports the flywheel's decay rate as a single number. It starts at 300 and then follows what your
+machine does, because it is measured while the flywheel slows down during the release. It feeds the speed
+calculation, so it is also the figure that moves when you change the damper setting.
+
+## Examples
+
+```yaml
+# Example configuration entry
+rowing_machine:
+  id: rower
+  name: "Rower"
+  pin: GPIOXX
+  magnets: 8
+  internal_filter: 2ms
+  timeout: 5s
+  high_freq_loop: true
+
+sensor:
+  - platform: rowing_machine
+    speed:
+      name: "Speed"
+    split:
+      name: "Split"
+    power:
+      name: "Power"
+    stroke_rate:
+      name: "Stroke Rate"
+
+binary_sensor:
+  - platform: rowing_machine
+    drive:
+      name: "Drive Phase"
+
+button:
+  - platform: rowing_machine
+    reset:
+      name: "Reset Session"
+```
+
+Every reading is optional: leave out the blocks and the sensors you do not want, and only the code that uses them
+is compiled in.
+
+## See Also
+
+- [Rowing Machine Sensors](/components/sensor/rowing_machine/)
+- [Rowing Machine Binary Sensor](/components/binary_sensor/rowing_machine/)
+- [Rowing Machine Text Sensor](/components/text_sensor/rowing_machine/)
+- [Rowing Machine Button](/components/button/rowing_machine/)
+- [Pulse Meter Sensor](/components/sensor/pulse_meter/) - the same kind of pulse input measurement
+- <APIRef text="rowing_machine.h" path="rowing_machine/rowing_machine.h" />

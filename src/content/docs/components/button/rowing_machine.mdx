@@ -1,0 +1,37 @@
+---
+description: "Instructions for setting up the session reset button of a rowing ergometer."
+title: "Rowing Machine Button"
+---
+
+import APIRef from '@components/APIRef.astro';
+
+The [Rowing Machine](/components/rowing_machine/) component keeps its totals - distance, work, strokes, total time
+and the next split target - until they are cleared. This button clears them without restarting the device.
+
+```yaml
+# Example configuration entry
+button:
+  - platform: rowing_machine
+    reset:
+      name: "Reset Session"
+```
+
+## Configuration Variables
+
+- **rowing_machine_id** (*Optional*, [ID](/guides/configuration-types#id)): The ID of the Rowing Machine component.
+  There is only one, so it is found by type and this can be left out.
+
+- **reset** (*Optional*): Starts a new session. The totals and the smoothed readings go back to zero, the distance
+  and work counters start again, the split target returns to 500 m and the drag estimate returns to its starting
+  value. All options from [Button](/components/button/).
+
+> [!NOTE]
+> Pressing the button while you are still rowing does not interrupt the stroke in progress: it is measured from the
+> last pulse, so the new session does not inherit the flywheel readings of the old one. Pressing it while the
+> flywheel is stopped reports the zeroed values straight away.
+
+## See Also
+
+- [Rowing Machine](/components/rowing_machine/)
+- [Rowing Machine Sensors](/components/sensor/rowing_machine/) - which readings are session totals
+- <APIRef text="rowing_machine.h" path="rowing_machine/rowing_machine.h" />

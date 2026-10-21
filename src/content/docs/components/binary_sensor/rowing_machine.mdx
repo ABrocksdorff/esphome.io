@@ -1,0 +1,44 @@
+---
+description: "Instructions for setting up the drive and release phase sensors of a rowing ergometer."
+title: "Rowing Machine Binary Sensor"
+---
+
+import APIRef from '@components/APIRef.astro';
+
+The two stroke phases the [Rowing Machine](/components/rowing_machine/) component tells apart. Both are optional.
+
+The component's own entity is already a binary sensor: it is on while the flywheel is turning and off once it has
+stopped. The entities here say which part of the stroke you are in.
+
+```yaml
+# Example configuration entry
+binary_sensor:
+  - platform: rowing_machine
+    drive:
+      name: "Drive Phase"
+    release:
+      name: "Release Phase"
+```
+
+## Configuration Variables
+
+- **rowing_machine_id** (*Optional*, [ID](/guides/configuration-types#id)): The ID of the Rowing Machine component.
+  There is only one, so it is found by type and this can be left out.
+
+- **drive** (*Optional*): On while the flywheel is accelerating, which is the pull. All options from
+  [Binary Sensor](/components/binary_sensor/).
+
+- **release** (*Optional*): On while the flywheel is slowing down, which is the recovery before the next pull. All
+  options from [Binary Sensor](/components/binary_sensor/).
+
+> [!NOTE]
+> A phase only ends once it has lasted long enough: 500 ms for a drive and 750 ms for a release. That keeps a
+> noisy signal from being read as a stroke, but it also means the reported phase changes later than it physically
+> does when you row at a very high stroke rate.
+
+## See Also
+
+- [Rowing Machine](/components/rowing_machine/)
+- [Rowing Machine Sensors](/components/sensor/rowing_machine/) - the drive and release durations and the ratio
+  between them
+- <APIRef text="rowing_machine.h" path="rowing_machine/rowing_machine.h" />

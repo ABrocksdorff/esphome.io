@@ -1,0 +1,127 @@
+---
+description: "Instructions for setting up the readings of a rowing ergometer flywheel sensor."
+title: "Rowing Machine Sensors"
+---
+
+import APIRef from '@components/APIRef.astro';
+
+The measurements the [Rowing Machine](/components/rowing_machine/) component makes of the flywheel and of your
+stroke. Every entry is optional, so leave out the ones you do not want and only the code that reports them is
+compiled in.
+
+```yaml
+# Example configuration entry
+sensor:
+  - platform: rowing_machine
+    speed:
+      name: "Speed"
+    split:
+      name: "Split"
+    power:
+      name: "Power"
+    distance:
+      name: "Distance"
+    work:
+      name: "Work"
+    strokes:
+      name: "Strokes"
+    total_time:
+      name: "Total Time"
+    drag:
+      name: "Drag Factor"
+    div_ratio:
+      name: "Drive Release Ratio"
+    stroke_rate:
+      name: "Stroke Rate"
+    drive_duration:
+      name: "Drive Duration"
+    release_duration:
+      name: "Release Duration"
+    drive_length:
+      name: "Drive Length"
+```
+
+## Configuration Variables
+
+- **rowing_machine_id** (*Optional*, [ID](/guides/configuration-types#id)): The ID of the Rowing Machine component.
+  There is only one, so it is found by type and this can be left out.
+
+### Live Readings
+
+These follow the flywheel as you row. Speed and power report `0` once it has stopped; the split keeps its
+last value until the next stroke.
+
+- **speed** (*Optional*): Boat speed in m/s, two decimals, from the flywheel rpm, `speed_magic` and the current
+  drag factor. All options from [Sensor](/components/sensor/).
+
+- **split** (*Optional*): The seconds it would take to cover 500 m at the current speed, one decimal. This is the
+  figure rowers pace themselves by, reported as `s/500m`. All options from [Sensor](/components/sensor/).
+
+- **power** (*Optional*): The power needed to hold that speed, in watts, one decimal. It is the cube of the speed
+  scaled by `power_magic`. All options from [Sensor](/components/sensor/).
+
+### Stroke Readings
+
+These are measured over a whole stroke, so they only appear once a drive and the release that follows it have been
+seen. Each is smoothed over the last few strokes.
+
+- **stroke_rate** (*Optional*): Strokes per minute, from the lengths of the last drive and release. All options from
+  [Sensor](/components/sensor/).
+
+- **drive_duration** (*Optional*): The length of the drive phase in milliseconds. All options from
+  [Sensor](/components/sensor/).
+
+- **release_duration** (*Optional*): The length of the release phase in milliseconds. All options from
+  [Sensor](/components/sensor/).
+
+- **div_ratio** (*Optional*): The release length divided by the drive length, two decimals. Rowers use it to check
+  that the recovery is not being cut short. All options from [Sensor](/components/sensor/).
+
+- **drive_length** (*Optional*): The pulses counted while the drive lasted, in pulses. It says how far the flywheel
+  turned while you pulled, and so how long and effective the pull was. All options from
+  [Sensor](/components/sensor/).
+
+- **drag** (*Optional*): The rate at which the flywheel slows down after a stroke, reported as a single number
+  with one decimal. It starts at 300 and then follows what your machine does. It is measured during the release
+  and feeds the speed calculation, so it moves when you change the damper setting. All options from
+  [Sensor](/components/sensor/).
+
+### Session Totals
+
+These add up while you row, and hold their value while the flywheel is stopped. The
+[reset button](/components/button/rowing_machine/) starts the count again.
+
+- **distance** (*Optional*): Metres covered since the counters were last reset, one decimal. All options from
+  [Sensor](/components/sensor/).
+
+- **work** (*Optional*): Watt hours produced since the counters were last reset, one decimal. All options from
+  [Sensor](/components/sensor/).
+
+- **strokes** (*Optional*): Completed drive and release pairs since the counters were last reset. The first
+  release after the flywheel starts turning only opens the session, so it is not counted as a stroke. All options
+  from [Sensor](/components/sensor/).
+
+- **total_time** (*Optional*): Seconds the flywheel has been turning since the counters were last reset. All
+  options from [Sensor](/components/sensor/).
+
+## Examples
+
+```yaml
+# Example configuration entry with a dashboard-friendly set of readings
+sensor:
+  - platform: rowing_machine
+    split:
+      name: "Rowing Split"
+    power:
+      name: "Rowing Power"
+    stroke_rate:
+      name: "Stroke Rate"
+    distance:
+      name: "Rowing Distance"
+```
+
+## See Also
+
+- [Rowing Machine](/components/rowing_machine/)
+- [Sensor Filters](/components/sensor/#sensor-filters)
+- <APIRef text="rowing_machine.h" path="rowing_machine/rowing_machine.h" />
