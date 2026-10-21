@@ -48,8 +48,10 @@ sensor:
 
 ### Live Readings
 
-These follow the flywheel as you row. Speed, split and power all report `0` once it has stopped, and the next
-spell of rowing is measured from its own flywheel readings rather than from the pace you finished at.
+These follow the flywheel as you row, smoothed over about one stroke so that the pull and the recovery do not
+make the reading swing. They settle on your pace within a couple of strokes. Speed, split and power all report `0`
+once it has stopped, and the next spell of rowing is measured from its own flywheel readings rather than from the
+pace you finished at.
 
 - **speed** (*Optional*): Boat speed in m/s, two decimals, from the flywheel rpm, `speed_magic` and the current
   drag factor. All options from [Sensor](/components/sensor/).
