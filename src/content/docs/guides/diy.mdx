@@ -114,6 +114,14 @@ unless it's truly exceptional, etc.
 - [Duravit SensoWash (serial generation) shower-toilet/bidet BLE control](https://github.com/darrenweake/esphome-sensowash) by [@darrenweake](https://github.com/darrenweake)
 - [GCode Streamer](https://github.com/esphome/esphome/tree/feat/gcodestreamer-tcp-listener/esphome/components/gcodestreamer): stream G-code to a 3D printer over a TCP socket, with flow control, optimistic resends and per-client state - by [@ABrocksdorff](https://github.com/ABrocksdorff)
 
+  Load it from this branch with `external_components`:
+
+  ```yaml
+  external_components:
+    - source: github://esphome/esphome@feat/gcodestreamer-tcp-listener
+      components: [gcodestreamer]
+  ```
+
 ## Sample Configurations
 
 - [esphome-devices.com](https://www.esphome-devices.com/) by [@jonathanadams](https://github.com/jonathanadams)
